@@ -1,0 +1,11 @@
+# Keep the image small: exclude training data, logs, results, slides, and local environments.
+.venv/
+.git/
+__pycache__/
+*.pyc
+data/
+data_round2/
+logs/
+results/
+presentation/
+runs/*/train_log.json

@@ -8,6 +8,7 @@ Then open http://localhost:8000 in a browser.
 Both models stay loaded on the GPU (about 3 GB total). Each request gets a fresh copy of the
 simulated API state, so the executions are independent of each other.
 """
+import os
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -22,7 +23,7 @@ from simulated_api import execute, initial_state
 from tool_spec import parse_output, validate_call
 
 ROOT = Path(__file__).resolve().parent.parent
-ADAPTER_DIR = ROOT / "runs" / "ft1" / "adapter"
+ADAPTER_DIR = Path(os.environ.get("ADAPTER_DIR", ROOT / "runs" / "ft1" / "adapter"))
 INDEX = Path(__file__).resolve().parent / "index.html"
 
 STATE = {}
@@ -71,6 +72,13 @@ def run_one(name, text):
 @app.get("/")
 def index():
     return FileResponse(INDEX)
+
+
+@app.get("/health")
+def health():
+    loaded = sorted(STATE.keys())
+    status = "ok" if {"original", "tuned"} <= set(loaded) else "loading"
+    return {"status": status, "models_loaded": loaded}
 
 
 @app.post("/api/compare")

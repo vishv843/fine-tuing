@@ -49,6 +49,32 @@ curl -s localhost:8000/call -H 'Content-Type: application/json' \
      -d '{"text": "Remind me to submit my assignment tomorrow at 9 AM."}'
 ```
 
+## Deploy the web demo
+
+The web demo (`web/`) loads both models (original and fine-tuned) on one GPU. Deploy it on a
+GPU host with Docker and the NVIDIA container toolkit.
+
+```bash
+cd tiny_tool_select
+docker build -t tool-call-demo .
+docker run --gpus all -p 8000:8000 \
+  -v hf-cache:/app/.cache/huggingface \
+  tool-call-demo
+```
+
+- The base model is downloaded on first start. The `hf-cache` volume keeps it between restarts.
+- The fine-tuned adapter is baked into the image from `runs/ft1/adapter`. To serve a different
+  adapter, set `ADAPTER_DIR` to its path inside the container.
+- Health check: `GET /health` returns `{"status": "ok"}` once both models are loaded.
+- Use one worker only (the default in the Dockerfile). Both models share one process.
+- Without a GPU the container fails at startup, because the models are loaded to `cuda`.
+
+Run without Docker on a GPU machine:
+
+```bash
+uvicorn web.demo_server:app --host 0.0.0.0 --port 8000
+```
+
 ## Outputs
 
 - `results/<name>_<split>_summary.json` — accuracy metrics (`rule`, `base`, `ft1`, `ft2`)
