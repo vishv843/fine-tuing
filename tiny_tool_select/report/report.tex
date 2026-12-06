@@ -1,0 +1,235 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{cite}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Tiny Models for Fast and Accurate API Tool Selection:\\Post-Training a 0.8B Language Model with LoRA}
+
+\author{\IEEEauthorblockN{[Author Name 1], [Author Name 2]}
+\IEEEauthorblockA{Department of [Department]\\
+[University]\\
+[City, Country]\\
+[email]}}
+
+\maketitle
+
+\begin{abstract}
+AI agents often call external tools by producing a tool name and a structured argument object. This decision has a small, well-defined output space, so a frontier model may be more than the task needs. We study whether a 0.8-billion-parameter open-weight model, post-trained with supervised LoRA fine-tuning, can map natural-language requests to correct tool calls over ten simulated tools. On a held-out test set of 1{,}000 requests, the fine-tuned model reaches 96.1\% complete-call accuracy, compared with 26.5\% for the original model and 15.9\% for a rule-based baseline. Accuracy stays high on phrasings never seen in training (92.7\%). Training takes about 19 minutes for one epoch on a single workstation GPU (NVIDIA RTX 4000 Ada). In our unmerged-adapter setup the fine-tuned model is slower per request than the original, which we attribute to adapter overhead and have not yet verified. We discuss the limits of templated data, the saturated validation set, and the single-seed design.
+\end{abstract}
+
+\begin{IEEEkeywords}
+tool calling, function calling, parameter-efficient fine-tuning, LoRA, small language models, rule-based baseline
+\end{IEEEkeywords}
+
+\section{Introduction}
+Large language models increasingly act as agents that choose which API to call and with what arguments. Each such decision is short, structured, and repeated many times per task. Using a frontier model for every decision costs latency, memory, and money. A small model that is specialized for this one task could serve these decisions more cheaply, if it is accurate enough.
+
+This work asks one question: \emph{can post-training make a very small language model accurate for a constrained tool-calling task while being cheaper to run than a general-purpose model?} We focus on the quality side and on whether the specialization is worth its cost. We do not claim that the small model beats large models on general language tasks.
+
+Our contributions are:
+\begin{itemize}
+  \item A simulated API of ten tools with JSON argument schemas, a templated data generator with held-out phrasings, and a schema validator and execution checker.
+  \item A LoRA supervised fine-tuning run of Qwen3.5-0.8B and a comparison against the original model and a rule-based baseline on a held-out test set.
+  \item An efficiency measurement on a fixed workload, and an analysis of where the fine-tuned model still fails.
+\end{itemize}
+
+\section{Related Work}
+Parameter-efficient fine-tuning freezes a pretrained model and trains small low-rank update matrices. LoRA~\cite{hu2021lora} is one of the most widely used methods and is implemented in the PEFT library~\cite{peft}. Tool-use benchmarks and function-calling datasets have been used to train models to emit structured calls. We do not use an external dataset. Our templated generator gives full control over the held-out split. [Add further related work on function calling and small-model specialization here.]
+
+\section{Task and Dataset}
+\subsection{Simulated API}
+The environment defines ten tools: \texttt{create\_event}, \texttt{delete\_event}, \texttt{search\_events}, \texttt{create\_reminder}, \texttt{delete\_reminder}, \texttt{send\_message}, \texttt{get\_contact}, \texttt{create\_task}, \texttt{complete\_task}, and \texttt{search\_file}. Each tool has a JSON schema with required and optional arguments, typed fields, enumerations, and date and time formats. Dates are normalized to relative words (\texttt{tomorrow}, \texttt{friday}) or ISO dates, and times to 24-hour \texttt{HH:MM}.
+
+An example is shown below.
+\begin{quote}
+\small
+Request: ``Remind me to submit my assignment tomorrow at 9 AM.''\\
+Output: \texttt{\{"tool": "create\_reminder", "arguments": \{"title": "submit my assignment", "date": "tomorrow", "time": "09:00"\}\}}
+\end{quote}
+
+\subsection{Data Generation}
+Requests are produced from manually written templates with randomized slot values. Wording, argument combinations, dates, times, and missing optional fields all vary. When an optional slot is not present in the request, the gold call omits that argument. This tests whether the model avoids inventing values.
+
+Each tool has a set of \emph{seen} templates used for training and validation, and a set of \emph{holdout} templates never used in training. The test set contains approximately half seen-template and half holdout-template requests, so it measures generalization to new phrasings. Splits are 8{,}000 training, 1{,}000 validation, and 1{,}000 test examples. Validation and test are generated before training with separate random seeds, and duplicate request texts are removed across splits.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 1 placeholder]}\\Data generation and split overview: templates, seen/holdout partition, and split sizes.}}
+  \caption{[Caption for dataset overview.]}
+  \label{fig:data}
+\end{figure}
+
+\section{Method}
+\subsection{System Pipeline}
+A request is passed to the model, which generates a JSON object. The output is parsed, checked against the tool schema, and, if valid, executed on a fresh copy of the simulated API state. Figure~\ref{fig:pipeline} shows the flow.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][2.4cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 2 placeholder]}\\Pipeline diagram: request $\rightarrow$ model $\rightarrow$ JSON call $\rightarrow$ schema validator $\rightarrow$ simulated API.}}
+  \caption{[Caption for system pipeline.]}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Model and Fine-Tuning}
+The base model is Qwen3.5-0.8B~\cite{qwen35}. We train LoRA adapters with rank 16, scaling 32, dropout 0.05, applied to all linear layers. The loss is computed only on the assistant's JSON output; prompt tokens are masked. The optimizer is AdamW with a learning rate of $2\times10^{-4}$, a 3\% warm-up, and cosine decay. The effective batch size is 16 (micro-batch 2 with 8 gradient-accumulation steps). We train for one epoch, which is 500 optimizer steps, with a fixed random seed.
+
+\subsection{Baselines}
+\textbf{Original model.} The same base model with no fine-tuning, given the same prompt.
+
+\textbf{Rule-based system.} An ordered list of regular-expression rules selects the tool, and heuristic extraction fills the arguments. It runs on the CPU and has no learned parameters. This baseline tests whether a neural model is needed at all.
+
+\subsection{Metrics}
+We report JSON validity, schema validity, tool accuracy, argument accuracy, complete-call accuracy (tool and arguments both correct), and execution accuracy (the predicted call leaves the simulated state the same as the gold call). Arguments are compared after case-insensitive normalization of strings.
+
+\section{Experimental Setup}
+Training and inference run on one NVIDIA RTX 4000 Ada Generation GPU. Efficiency is measured on a fixed workload of 300 test requests with a maximum of 96 new tokens. Single-stream latency uses batch size 1; throughput uses batch size 4.
+
+\section{Results}
+\subsection{Accuracy on the Test Set}
+Table~\ref{tab:main} reports the main results on the 1{,}000-example test set.
+
+\begin{table}[t]
+\centering
+\caption{Test-set results (n = 1{,}000). Values are percentages.}
+\label{tab:main}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Original & Rule-based & Fine-tuned \\
+\midrule
+JSON valid & 97.5 & 100.0 & \textbf{100.0} \\
+Schema valid & 80.5 & 100.0 & \textbf{100.0} \\
+Tool accuracy & 80.3 & 91.9 & \textbf{98.1} \\
+Argument accuracy & 26.9 & 15.9 & \textbf{97.9} \\
+Complete-call accuracy & 26.5 & 15.9 & \textbf{96.1} \\
+Execution accuracy & 46.6 & 51.5 & \textbf{98.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fine-tuned model reaches 96.1\% complete-call accuracy, an improvement of about 70 percentage points over the original model (26.5\%). The rule-based system selects the correct tool 91.9\% of the time, which shows that the tool-selection part of the task is relatively easy with keywords. Its argument accuracy of 15.9\% shows that extracting arguments from free text is the hard part for rules. Figure~\ref{fig:acc} shows complete-call accuracy for each system.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][4.5cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 3 placeholder]}\\Bar chart: complete-call accuracy on the test set for original, rule-based, and fine-tuned models.}}
+  \caption{[Caption: complete-call accuracy by system.]}
+  \label{fig:acc}
+\end{figure}
+
+\subsection{Generalization to Unseen Phrasings}
+Table~\ref{tab:gen} separates seen and unseen phrasings. The fine-tuned model is perfect on seen phrasings (100\%) and reaches 92.7\% on unseen phrasings. Both baselines drop sharply on unseen phrasings. The validation set is 100\% for the fine-tuned model on every metric, so it cannot separate methods. We rely on the test split for conclusions.
+
+\begin{table}[t]
+\centering
+\caption{Complete-call accuracy by phrasing type (test set, percentages).}
+\label{tab:gen}
+\begin{tabular}{lrrr}
+\toprule
+Phrasing & Original & Rule-based & Fine-tuned \\
+\midrule
+Seen templates & 30.1 & 22.2 & \textbf{100.0} \\
+Unseen templates & 23.4 & 10.5 & \textbf{92.7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][4.5cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 4 placeholder]}\\Grouped bar chart: seen vs. unseen phrasing accuracy per system.}}
+  \caption{[Caption: generalization to unseen phrasings.]}
+  \label{fig:gen}
+\end{figure}
+
+\subsection{Training Behavior}
+Training loss falls quickly. It is 0.049 at step 50 and about $1.9\times10^{-5}$ at step 500. The final validation loss is $1.9\times10^{-5}$. Training takes 1{,}126 seconds (about 19 minutes). Because the target outputs are highly regular, the task is learned early. Figure~\ref{fig:loss} shows the loss curve.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][4cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 5 placeholder]}\\Training loss curve (log scale) over 500 optimizer steps.}}
+  \caption{[Caption: training loss.]}
+  \label{fig:loss}
+\end{figure}
+
+\subsection{Efficiency}
+Table~\ref{tab:eff} reports efficiency on the fixed workload. The fine-tuned model adds 60 MB of adapter weights on disk. Its per-request latency is higher than the original's in our current setup (median 1{,}582 ms versus 1{,}097 ms). We believe the cause is the unmerged LoRA adapter, which adds computation at every step. This has not been verified. Merging the adapter into the base weights should remove the overhead, and we have not yet measured this. Peak GPU memory is similar for both models (1.5 to 1.8 GB).
+
+\begin{table}[t]
+\centering
+\caption{Efficiency on one RTX 4000 Ada (300 requests).}
+\label{tab:eff}
+\begin{tabular}{lrr}
+\toprule
+Metric & Original & Fine-tuned \\
+\midrule
+Median latency, batch 1 (ms) & 1{,}097 & 1{,}582 \\
+Mean latency, batch 1 (ms) & 1{,}241 & 1{,}673 \\
+Throughput, batch 4 (req/s) & 1.85 & 1.70 \\
+Peak GPU memory, batch 1 (MB) & 1{,}723 & 1{,}551 \\
+Weights in memory (MB) & 1{,}435 & 1{,}476 \\
+Adapter on disk (MB) & -- & 60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][4cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 6 placeholder]}\\Latency and memory comparison chart.}}
+  \caption{[Caption: efficiency comparison.]}
+  \label{fig:eff}
+\end{figure}
+
+\subsection{Qualitative Examples}
+Figure~\ref{fig:demo} shows the original and fine-tuned outputs for the same request in the web demo. [Replace with the screenshot and comment on one correct and one incorrect output.]
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][5cm][c]{0.9\columnwidth}{\centering\textbf{[Figure 7 placeholder]}\\Screenshot of the web demo showing original and fine-tuned tool calls side by side.}}
+  \caption{[Caption: web demo comparison.]}
+  \label{fig:demo}
+\end{figure}
+
+\section{Discussion}
+\textbf{Specialization is effective for this task.} A 0.8B model with one epoch of LoRA training reaches 96.1\% complete-call accuracy, and the gain comes mainly from arguments (26.9\% to 97.9\%), not tool choice alone.
+
+\textbf{Rules solve tool selection but not arguments.} Keyword rules pick the tool correctly most of the time. Extracting titles, recipients, and dates from free text is where the rules break, and it is where the learned model helps most.
+
+\textbf{Generalization is the real test.} Validation saturated at 100\%, so the test set with unseen phrasings is the only informative measure. The 7.3-point gap on unseen phrasings shows that the model partly learned the templates. It is not yet a full generalization result.
+
+\textbf{Efficiency is not yet shown.} The fine-tuned model is slower in our configuration. The efficiency advantage that motivates the project has not been demonstrated. Merging the adapter and comparing against a larger model would be needed for that claim.
+
+\section{Limitations}
+\begin{itemize}
+  \item \textbf{Templated data.} Requests come from templates, so real user language may be harder than our test set.
+  \item \textbf{Single run.} Results come from one seed and one epoch. We have no variance estimates.
+  \item \textbf{Saturated validation.} The validation split gives no signal at 100\%.
+  \item \textbf{Unmerged adapter.} Efficiency numbers reflect unmerged LoRA weights.
+  \item \textbf{No larger-model baseline.} The larger general-purpose model was excluded from scope, so quality and cost are not compared against a large model.
+  \item \textbf{Argument normalization.} Argument matching is exact after case normalization, which may count some correct but differently formatted values as errors.
+\end{itemize}
+
+\section{Conclusion}
+We showed that a 0.8B model, post-trained with LoRA for one epoch on templated data, can reliably map requests to structured tool calls. It reaches 96.1\% complete-call accuracy against 26.5\% for the original model and 15.9\% for a rule-based baseline, and it keeps 92.7\% accuracy on unseen phrasings. The efficiency case is still open: the current fine-tuned model is slower per request, which we attribute to the unmerged adapter. Future work will merge the adapter and re-benchmark, analyze the remaining unseen-phrasing errors with targeted data, run the int8 and nf4 quantization experiments, and compare against a larger model.
+
+\section*{Acknowledgment}
+[Acknowledgments, if any.]
+
+\begin{thebibliography}{1}
+\bibitem{qwen35}
+Qwen Team, ``Qwen3.5-0.8B,'' Hugging Face model card. [Online]. Available: \url{https://huggingface.co/Qwen/Qwen3.5-0.8B}
+
+\bibitem{hu2021lora}
+E. J. Hu \emph{et al.}, ``LoRA: Low-Rank Adaptation of Large Language Models,'' arXiv:2106.09685, 2021. [Verify citation details.]
+
+\bibitem{peft}
+Hugging Face, ``PEFT: Parameter-Efficient Fine-Tuning,'' software library. [Online]. Available: \url{https://github.com/huggingface/peft}
+
+\end{thebibliography}
+
+\end{document}
