@@ -1,0 +1,26 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 46/320 [00:00<00:00, 452.85it/s]Loading weights:  44%|████▍     | 140/320 [00:00<00:00, 735.76it/s]Loading weights:  69%|██████▉   | 220/320 [00:00<00:00, 763.29it/s]Loading weights:  94%|█████████▍| 301/320 [00:00<00:00, 772.69it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 745.72it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 466.87it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  17%|█▋        | 56/335 [00:00<00:00, 545.45it/s]Fetching 335 files:  39%|███▉      | 132/335 [00:00<00:00, 663.57it/s]Fetching 335 files:  62%|██████▏   | 207/335 [00:00<00:00, 691.67it/s]Fetching 335 files:  85%|████████▌ | 285/335 [00:00<00:00, 719.08it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 713.29it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 629.96it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  19%|█▉        | 63/335 [00:00<00:00, 611.11it/s]Fetching 335 files:  41%|████      | 136/335 [00:00<00:00, 671.08it/s]Fetching 335 files:  63%|██████▎   | 211/335 [00:00<00:00, 706.05it/s]Fetching 335 files:  86%|████████▋ | 289/335 [00:00<00:00, 733.84it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 722.96it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 664.09it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 543.04it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 696.74it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 709.83it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 722.63it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  21%|██        | 71/335 [00:00<00:00, 703.50it/s]Fetching 335 files:  46%|████▋     | 155/335 [00:00<00:00, 761.76it/s]Fetching 335 files:  70%|██████▉   | 234/335 [00:00<00:00, 760.40it/s]Fetching 335 files:  95%|█████████▍| 317/335 [00:00<00:00, 785.91it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 782.21it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 635.16it/s]
+trainable params: 10,822,656 || all params: 763,215,680 || trainable%: 1.4180
+epoch 0 step 50/500 loss 0.0491 lr 1.97e-04 elapsed 113s
+epoch 0 step 100/500 loss 0.0002 lr 1.85e-04 elapsed 222s
+epoch 0 step 150/500 loss 0.0001 lr 1.64e-04 elapsed 332s
+epoch 0 step 200/500 loss 0.0000 lr 1.36e-04 elapsed 441s
+epoch 0 step 250/500 loss 0.0004 lr 1.05e-04 elapsed 550s
+epoch 0 step 300/500 loss 0.0001 lr 7.28e-05 elapsed 660s
+epoch 0 step 350/500 loss 0.0000 lr 4.36e-05 elapsed 770s
+epoch 0 step 400/500 loss 0.0000 lr 2.03e-05 elapsed 879s
+epoch 0 step 450/500 loss 0.0000 lr 5.20e-06 elapsed 989s
+epoch 0 step 500/500 loss 0.0000 lr 0.00e+00 elapsed 1098s
+epoch 0 validation loss 0.0000
+saved adapter to runs/ft1/adapter

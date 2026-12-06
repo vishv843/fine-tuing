@@ -1,0 +1,17 @@
+{
+  "json_valid": 100.0,
+  "schema_valid": 100.0,
+  "tool_acc": 100.0,
+  "arg_acc": 100.0,
+  "call_acc": 100.0,
+  "exec_acc": 100.0,
+  "n": 1000,
+  "by_unseen_template": {
+    "seen": {
+      "call_acc": 100.0
+    },
+    "unseen": null
+  },
+  "name": "ft1",
+  "split": "val"
+}

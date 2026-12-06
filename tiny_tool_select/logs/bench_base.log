@@ -1,0 +1,39 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  16%|█▋        | 52/320 [00:00<00:00, 508.95it/s]Loading weights:  44%|████▍     | 142/320 [00:00<00:00, 731.39it/s]Loading weights:  70%|███████   | 224/320 [00:00<00:00, 766.07it/s]Loading weights:  95%|█████████▌| 305/320 [00:00<00:00, 778.47it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 751.87it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 465.76it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  20%|█▉        | 66/335 [00:00<00:00, 632.61it/s]Fetching 335 files:  39%|███▉      | 131/335 [00:00<00:00, 625.66it/s]Fetching 335 files:  58%|█████▊    | 194/335 [00:00<00:00, 620.80it/s]Fetching 335 files:  80%|████████  | 268/335 [00:00<00:00, 666.79it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 671.89it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 627.55it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  20%|██        | 67/335 [00:00<00:00, 627.85it/s]Fetching 335 files:  43%|████▎     | 143/335 [00:00<00:00, 694.98it/s]Fetching 335 files:  65%|██████▌   | 218/335 [00:00<00:00, 699.90it/s]Fetching 335 files:  91%|█████████ | 304/335 [00:00<00:00, 759.83it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 746.35it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 782.70it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 657.26it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 655.46it/s]
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s]Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 697.47it/s]
+Fetching 20 files:   0%|          | 0/20 [00:00<?, ?it/s]Fetching 20 files: 100%|██████████| 20/20 [00:00<00:00, 644.43it/s]
+Fetching 335 files:   0%|          | 0/335 [00:00<?, ?it/s]Fetching 335 files:  19%|█▉        | 65/335 [00:00<00:00, 640.07it/s]Fetching 335 files:  41%|████      | 138/335 [00:00<00:00, 677.15it/s]Fetching 335 files:  64%|██████▍   | 214/335 [00:00<00:00, 714.35it/s]Fetching 335 files:  87%|████████▋ | 290/335 [00:00<00:00, 718.94it/s]Fetching 335 files: 100%|██████████| 335/335 [00:00<00:00, 718.83it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 378.31it/s]
+{
+  "name": "base",
+  "adapter": null,
+  "quant": "none",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "n_requests": 300,
+  "max_new_tokens": 96,
+  "model_load_seconds": 14.92,
+  "params": 752393024,
+  "in_memory_weight_mb": 1435.1,
+  "adapter_disk_mb": null,
+  "peak_gpu_mem_single_mb": 1722.6,
+  "peak_gpu_mem_batch_mb": 1799.1,
+  "latency_single_stream": {
+    "p50_ms": 1096.7,
+    "p95_ms": 2665.5,
+    "mean_ms": 1241.09,
+    "tokens_per_s": 28.4
+  },
+  "throughput": {
+    "batch_size": 4,
+    "requests_per_s": 1.85,
+    "output_tokens_per_s": 65.31
+  },
+  "cost": null
+}

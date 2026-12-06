@@ -1,0 +1,26 @@
+{
+  "name": "ft1",
+  "adapter": "runs/ft1/adapter",
+  "quant": "none",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "n_requests": 300,
+  "max_new_tokens": 96,
+  "model_load_seconds": 16.4,
+  "params": 763215680,
+  "in_memory_weight_mb": 1476.4,
+  "adapter_disk_mb": 60.41,
+  "peak_gpu_mem_single_mb": 1550.6,
+  "peak_gpu_mem_batch_mb": 1754.9,
+  "latency_single_stream": {
+    "p50_ms": 1582.22,
+    "p95_ms": 2806.77,
+    "mean_ms": 1672.72,
+    "tokens_per_s": 15.09
+  },
+  "throughput": {
+    "batch_size": 4,
+    "requests_per_s": 1.7,
+    "output_tokens_per_s": 42.83
+  },
+  "cost": null
+}

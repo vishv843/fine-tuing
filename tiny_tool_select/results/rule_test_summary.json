@@ -1,0 +1,19 @@
+{
+  "json_valid": 100.0,
+  "schema_valid": 100.0,
+  "tool_acc": 91.9,
+  "arg_acc": 15.9,
+  "call_acc": 15.9,
+  "exec_acc": 51.5,
+  "n": 1000,
+  "by_unseen_template": {
+    "seen": {
+      "call_acc": 22.15
+    },
+    "unseen": {
+      "call_acc": 10.47
+    }
+  },
+  "name": "rule",
+  "split": "test"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "base",
+  "adapter": null,
+  "quant": "none",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "n_requests": 300,
+  "max_new_tokens": 96,
+  "model_load_seconds": 14.92,
+  "params": 752393024,
+  "in_memory_weight_mb": 1435.1,
+  "adapter_disk_mb": null,
+  "peak_gpu_mem_single_mb": 1722.6,
+  "peak_gpu_mem_batch_mb": 1799.1,
+  "latency_single_stream": {
+    "p50_ms": 1096.7,
+    "p95_ms": 2665.5,
+    "mean_ms": 1241.09,
+    "tokens_per_s": 28.4
+  },
+  "throughput": {
+    "batch_size": 4,
+    "requests_per_s": 1.85,
+    "output_tokens_per_s": 65.31
+  },
+  "cost": null
+}
