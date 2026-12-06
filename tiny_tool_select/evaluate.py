@@ -52,13 +52,18 @@ def summarize(rows):
     n = len(rows)
 
     def rate(key, subset=rows):
-        return round(100.0 * sum(r[key] for r in subset) / max(1, len(subset)), 2)
+        return round(100.0 * sum(bool(r[key]) for r in subset) / max(1, len(subset)), 2)
 
-    summary = {k: rate(k) for k in ["json_valid", "schema_valid", "tool_acc", "arg_acc", "call_acc", "exec_acc"]}
+    # Per-row flags are named *_ok; the summary reports them as *_acc percentages.
+    flags = {"json_valid": "json_valid", "schema_valid": "schema_valid", "tool_acc": "tool_ok",
+             "arg_acc": "arg_ok", "call_acc": "call_ok", "exec_acc": "exec_ok"}
+    summary = {name: rate(flag) for name, flag in flags.items()}
     summary["n"] = n
+    seen = [r for r in rows if not r["unseen_template"]]
+    unseen = [r for r in rows if r["unseen_template"]]
     summary["by_unseen_template"] = {
-        "seen": {k: rate(k, [r for r in rows if not r["unseen_template"]]) for k in ["call_acc"]},
-        "unseen": {k: rate(k, [r for r in rows if r["unseen_template"]]) for k in ["call_acc"]},
+        "seen": {"call_acc": rate("call_ok", seen)} if seen else None,
+        "unseen": {"call_acc": rate("call_ok", unseen)} if unseen else None,
     }
     return summary
 
