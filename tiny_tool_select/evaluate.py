@@ -17,6 +17,8 @@ import argparse
 import json
 import os
 
+import torch
+
 from tool_spec import parse_output, validate_call
 from simulated_api import same_outcome
 
@@ -77,7 +79,7 @@ def main():
     ap.add_argument("--model-id", default=None)
     ap.add_argument("--adapter", default=None)
     ap.add_argument("--quant", default="none", choices=["none", "int8", "nf4"])
-    ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--results-dir", default="results")
     args = ap.parse_args()
@@ -100,6 +102,7 @@ def main():
             batch = rows[i:i + args.batch_size]
             texts = generate(tok, model, [r["text"] for r in batch])
             raw_outputs.extend((t, parse_output(t)) for t in texts)
+            torch.cuda.empty_cache()  # return cached blocks between batches
 
     scored = [score_row(r, text, obj) for r, (text, obj) in zip(rows, raw_outputs)]
     summary = summarize(scored)

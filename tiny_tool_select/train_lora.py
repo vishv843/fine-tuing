@@ -57,6 +57,7 @@ def eval_loss(model, encoded, pad_id, device, micro_bs):
         total += out.loss.item() * n
         count += n
     model.train()
+    torch.cuda.empty_cache()
     return total / max(1, count)
 
 
@@ -67,8 +68,9 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--lr", type=float, default=2e-4)
-    ap.add_argument("--micro-bs", type=int, default=8)
-    ap.add_argument("--grad-accum", type=int, default=2)
+    # micro-bs * grad-accum = effective batch of 16; small micro-batch limits peak VRAM.
+    ap.add_argument("--micro-bs", type=int, default=2)
+    ap.add_argument("--grad-accum", type=int, default=8)
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--lora-alpha", type=int, default=32)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
@@ -127,6 +129,8 @@ def main():
         vl = eval_loss(model, val, pad_id, device, args.micro_bs)
         log["val_loss"].append({"epoch": epoch, "loss": vl})
         print(f"epoch {epoch} validation loss {vl:.4f}", flush=True)
+        optim.zero_grad(set_to_none=True)  # release gradient buffers before the next epoch
+        torch.cuda.empty_cache()
 
     adapter_dir = os.path.join(args.out_dir, "adapter")
     model.save_pretrained(adapter_dir)

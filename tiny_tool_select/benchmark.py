@@ -49,7 +49,7 @@ def main():
     ap.add_argument("--quant", default="none", choices=["none", "int8", "nf4"])
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--n", type=int, default=300)
-    ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--max-new-tokens", type=int, default=96)
     ap.add_argument("--gpu-hourly-usd", type=float, default=None,
                     help="GPU rental price per hour; enables approximate cost estimates")
@@ -68,6 +68,7 @@ def main():
 
     # Warm-up (kernel compilation / cache allocation) is excluded from all timings.
     generate(tok, model, texts[:3], args.max_new_tokens)
+    torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
 
     # 1) Single-request latency (batch size 1).
@@ -85,6 +86,7 @@ def main():
     peak_single_mb = torch.cuda.max_memory_allocated() / 2**20
 
     # 2) Batched throughput.
+    torch.cuda.empty_cache()  # outside the timed loops
     torch.cuda.reset_peak_memory_stats()
     batch_tokens, t_total = 0, 0.0
     for i in range(0, len(texts), args.batch_size):
@@ -92,6 +94,7 @@ def main():
         outs, dt = timed(lambda: generate(tok, model, batch, args.max_new_tokens))
         t_total += dt
         batch_tokens += sum(len(tok(o, add_special_tokens=False)["input_ids"]) for o in outs)
+        torch.cuda.empty_cache()
     throughput = {
         "batch_size": args.batch_size,
         "requests_per_s": round(len(texts) / t_total, 2),
