@@ -1,0 +1,11 @@
+# PyTorch (CUDA build) is installed separately by setup_gpu.sh from the PyTorch index,
+# so it is intentionally not listed here.
+transformers
+accelerate
+peft
+huggingface_hub
+fastapi
+uvicorn[standard]
+pydantic
+# Optional, used only for the int8/nf4 quantization experiment (installed best-effort):
+# bitsandbytes
