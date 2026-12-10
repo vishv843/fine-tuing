@@ -40,13 +40,11 @@ TORCH_INDEX=https://download.pytorch.org/whl/cu128 bash setup_gpu.sh   # if your
 PYTHON=python3.11 bash setup_gpu.sh                   # use a specific interpreter
 ```
 
-Serve the final model:
+Test the final models:
 
 ```bash
 source .venv/bin/activate
-ADAPTER_DIR=runs/ft2/adapter uvicorn serve_api:app --host 0.0.0.0 --port 8000
-curl -s localhost:8000/call -H 'Content-Type: application/json' \
-     -d '{"text": "Remind me to submit my assignment tomorrow at 9 AM."}'
+python try_inputs.py --text "Remind me to submit my assignment at 9PM."
 ```
 
 ## Outputs
@@ -62,21 +60,12 @@ curl -s localhost:8000/call -H 'Content-Type: application/json' \
 - **Splits:** train 8000 / val 1000 / test 1000. Test is half seen-template and half holdout-template
   examples (phrasings never used in training). Val and test are generated before train with separate
   seeds, so they are identical across rounds.
-- **Missing information:** templates that omit optional slots; the gold call then omits those arguments.
-- **Round 2:** the tools that fail most in validation (plus gold tools of the most common confusions)
-  are sampled 2× in the training data. The test set is untouched until the final comparison.
 - **Execution correctness:** the predicted call and the gold call are each run on a fresh copy of the
   simulated state; they count as correct if the outcome and resulting state match.
 - **Rule baseline:** tests whether a neural model is needed. Argument extraction is heuristic, so its
   argument accuracy is expected to be low.
-- **Teacher model:** the proposal allows LLM-generated data from a larger teacher. This kit uses only
-  templates. Adding teacher data would be an extension to `generate_dataset.py`.
 
 ## Things to check on first run
 
-1. `MODEL_ID` defaults to `Qwen/Qwen3.5-0.8B`. Qwen3.5 may be a vision-language architecture. If
-   `AutoModelForCausalLM` fails to load it, switch `model_utils.load_model` to
-   `AutoModelForImageTextToText`, and check that `target_modules="all-linear"` does not attach LoRA to
-   the vision tower.
-2. The first `setup_gpu.sh` run downloads the model (about 2 GB).
-3. Use `--limit 50` on `evaluate.py` for a quick smoke test before the full run.
+1. The first `setup_gpu.sh` run downloads the model (about 2 GB).
+2. Use `--limit 50` on `evaluate.py` for a quick smoke test before the full run.
